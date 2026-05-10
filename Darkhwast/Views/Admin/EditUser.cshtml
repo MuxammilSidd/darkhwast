@@ -1,0 +1,63 @@
+@model EditUserViewModel
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Edit User</h1>
+    <p class="page-subtitle">Update user information</p>
+</div>
+
+<div class="form-card">
+    <form asp-action="EditUser" asp-controller="Admin" method="post" id="editUserForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" id="editUserName" />
+            <span asp-validation-for="FullName" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" id="editUserEmail" />
+            <span asp-validation-for="Email" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Password" class="form-label">New Password</label>
+            <input asp-for="Password" class="form-control" placeholder="Leave blank to keep current" id="editUserPassword" />
+            <span asp-validation-for="Password" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="RoleId" class="form-label">Role</label>
+            <select asp-for="RoleId" class="form-select" id="editUserRole">
+                @foreach (var role in Model.Roles)
+                {
+                    <option value="@role.RoleId" selected="@(Model.RoleId == role.RoleId)">@role.RoleName</option>
+                }
+            </select>
+            <span asp-validation-for="RoleId" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" id="editUserActive" />
+                <label asp-for="IsActive" class="form-check-label">Active</label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-dark">Save Changes</button>
+            <a href="@Url.Action("ManageUsers", "Admin")" class="btn btn-outline-dark">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

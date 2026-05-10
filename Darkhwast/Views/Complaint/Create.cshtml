@@ -1,0 +1,92 @@
+@model CreateComplaintViewModel
+@{
+    ViewData["Title"] = "Submit Complaint";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Submit Complaint</h1>
+    <p class="page-subtitle">Describe your issue and submit for review</p>
+</div>
+
+<div class="form-card">
+    <form asp-action="Create" asp-controller="Complaint" method="post" enctype="multipart/form-data" id="createComplaintForm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">Title</label>
+            <input asp-for="Title" class="form-control" placeholder="Brief summary of the issue" id="complaintTitle" />
+            <span asp-validation-for="Title" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control" rows="5" placeholder="Provide detailed information about the issue..." id="complaintDescription"></textarea>
+            <span asp-validation-for="Description" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group form-group-half">
+                <label asp-for="CategoryId" class="form-label">Category</label>
+                <select asp-for="CategoryId" class="form-select" id="complaintCategory">
+                    <option value="">Select category...</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group form-group-half">
+                <label asp-for="Priority" class="form-label">Priority</label>
+                <select asp-for="Priority" class="form-select" id="complaintPriority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+                <span asp-validation-for="Priority" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Attachment" class="form-label">Attachment (optional)</label>
+            <input asp-for="Attachment" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif,.bmp,.pdf,.doc,.docx" id="complaintAttachment" />
+            <span asp-validation-for="Attachment" class="field-validation-error"></span>
+            <small class="form-text text-muted">Allowed: jpg, png, gif, bmp, pdf, doc, docx. Max 5 MB.</small>
+            <div id="filePreview" class="file-preview" style="display: none;"></div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-dark">Submit Complaint</button>
+            <a href="@Url.Action("MyComplaints", "Complaint")" class="btn btn-outline-dark">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Image preview on file select
+        document.getElementById('complaintAttachment').addEventListener('change', function (e) {
+            var preview = document.getElementById('filePreview');
+            var file = e.target.files[0];
+            if (!file) { preview.style.display = 'none'; return; }
+
+            var imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp'];
+            if (imageTypes.includes(file.type)) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    preview.innerHTML = '<img src="' + ev.target.result + '" alt="Preview" class="img-preview" />';
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = '<span><i class="bi bi-file-earmark"></i> ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)</span>';
+                preview.style.display = 'block';
+            }
+        });
+    </script>
+}

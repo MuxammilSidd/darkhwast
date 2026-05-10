@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Reports</h1>
+    <p class="page-subtitle">Complaint analytics and statistics</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid stats-grid-2">
+    <div class="stat-card">
+        <div class="stat-label">Total Complaints</div>
+        <div class="stat-value">@ViewBag.TotalComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Resolution Rate</div>
+        <div class="stat-value">@ViewBag.ResolvedPercentage%</div>
+    </div>
+</div>
+
+<div class="reports-grid">
+    <!-- By Status -->
+    <div class="detail-card">
+        <div class="detail-card-header">By Status</div>
+        <div class="detail-card-body">
+            <table class="data-table data-table-compact">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.StatusStats != null)
+                    {
+                        @foreach (var stat in (IEnumerable<dynamic>)ViewBag.StatusStats)
+                        {
+                            <tr>
+                                <td><span class="status-badge status-@stat.Status.ToLower().Replace(" ", "-")">@stat.Status</span></td>
+                                <td class="text-mono">@stat.Count</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- By Category -->
+    <div class="detail-card">
+        <div class="detail-card-header">By Category</div>
+        <div class="detail-card-body">
+            <table class="data-table data-table-compact">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.CategoryStats != null)
+                    {
+                        @foreach (var stat in (IEnumerable<dynamic>)ViewBag.CategoryStats)
+                        {
+                            <tr>
+                                <td><span class="tag">@stat.Category</span></td>
+                                <td class="text-mono">@stat.Count</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- By Priority -->
+    <div class="detail-card">
+        <div class="detail-card-header">By Priority</div>
+        <div class="detail-card-body">
+            <table class="data-table data-table-compact">
+                <thead>
+                    <tr>
+                        <th>Priority</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.PriorityStats != null)
+                    {
+                        @foreach (var stat in (IEnumerable<dynamic>)ViewBag.PriorityStats)
+                        {
+                            <tr>
+                                <td><span class="tag tag-priority-@stat.Priority.ToLower()">@stat.Priority</span></td>
+                                <td class="text-mono">@stat.Count</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="detail-card">
+        <div class="detail-card-header">Monthly Submissions</div>
+        <div class="detail-card-body">
+            <table class="data-table data-table-compact">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.MonthlyStats != null)
+                    {
+                        @foreach (var stat in (IEnumerable<dynamic>)ViewBag.MonthlyStats)
+                        {
+                            <tr>
+                                <td>@stat.Month</td>
+                                <td class="text-mono">@stat.Count</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="2" class="text-muted text-center">No data</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

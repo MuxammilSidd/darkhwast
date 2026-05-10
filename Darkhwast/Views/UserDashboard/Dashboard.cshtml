@@ -1,0 +1,97 @@
+@model UserDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Your complaint overview</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-grid stats-grid-4">
+    <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-value">@Model.TotalComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">@Model.PendingComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">@Model.InProgressComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value">@Model.ResolvedComplaints</div>
+    </div>
+</div>
+
+<!-- Quick Action -->
+<div class="section-header">
+    <h2 class="section-title">Quick Actions</h2>
+</div>
+<div class="quick-actions">
+    <a href="@Url.Action("Create", "Complaint")" class="quick-action-btn">
+        <i class="bi bi-plus-square"></i>
+        <span>Submit New Complaint</span>
+    </a>
+    <a href="@Url.Action("MyComplaints", "Complaint")" class="quick-action-btn">
+        <i class="bi bi-folder"></i>
+        <span>View All Complaints</span>
+    </a>
+</div>
+
+<!-- Recent Complaints -->
+<div class="section-header">
+    <h2 class="section-title">Recent Complaints</h2>
+    <a href="@Url.Action("MyComplaints", "Complaint")" class="btn btn-outline-dark btn-sm">View All</a>
+</div>
+
+<div class="table-container">
+    <table class="data-table" id="userRecentTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.RecentComplaints.Any())
+            {
+                @foreach (var complaint in Model.RecentComplaints)
+                {
+                    <tr>
+                        <td class="text-mono">#@complaint.ComplaintId</td>
+                        <td>
+                            <a href="@Url.Action("Details", "Complaint", new { id = complaint.ComplaintId })" class="table-link">
+                                @complaint.Title
+                            </a>
+                        </td>
+                        <td><span class="tag">@complaint.Category?.CategoryName</span></td>
+                        <td><span class="tag tag-priority-@complaint.Priority.ToLower()">@complaint.Priority</span></td>
+                        <td><span class="status-badge status-@complaint.Status.ToLower().Replace(" ", "-")">@complaint.Status</span></td>
+                        <td class="text-muted">@complaint.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a href="@Url.Action("Track", "Complaint", new { id = complaint.ComplaintId })" class="btn-action" title="Track">
+                                <i class="bi bi-geo-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No complaints yet. Submit your first complaint.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

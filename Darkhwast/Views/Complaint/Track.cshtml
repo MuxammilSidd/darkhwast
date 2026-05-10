@@ -1,0 +1,90 @@
+@model Complaint
+@{
+    ViewData["Title"] = "Track Complaint";
+    var statuses = new[] { "Pending", "Assigned", "In Progress", "Resolved" };
+    var currentIndex = Array.IndexOf(statuses, Model.Status);
+    var isRejected = Model.Status == "Rejected";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Track Complaint</h1>
+        <p class="page-subtitle">#@Model.ComplaintId — @Model.Title</p>
+    </div>
+    <a href="@Url.Action("MyComplaints", "Complaint")" class="btn btn-outline-dark btn-sm">Back</a>
+</div>
+
+<div class="detail-card">
+    <div class="detail-card-header">Status Timeline</div>
+    <div class="detail-card-body">
+        @if (isRejected)
+        {
+            <div class="timeline">
+                <div class="timeline-item timeline-completed">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-title">Submitted</span>
+                        <span class="timeline-date">@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                    </div>
+                </div>
+                <div class="timeline-item timeline-rejected">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-title">Rejected</span>
+                        @if (Model.UpdatedAt.HasValue)
+                        {
+                            <span class="timeline-date">@Model.UpdatedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="timeline">
+                @for (int i = 0; i < statuses.Length; i++)
+                {
+                    var isCompleted = i <= currentIndex;
+                    var isCurrent = i == currentIndex;
+                    <div class="timeline-item @(isCompleted ? "timeline-completed" : "") @(isCurrent ? "timeline-current" : "")">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="timeline-title">@statuses[i]</span>
+                            @if (i == 0)
+                            {
+                                <span class="timeline-date">@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                            }
+                            @if (isCurrent && Model.UpdatedAt.HasValue && i > 0)
+                            {
+                                <span class="timeline-date">@Model.UpdatedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</span>
+                            }
+                            @if (i == 1 && isCompleted && Model.Assignment != null)
+                            {
+                                <span class="timeline-date">Assigned to @Model.Assignment.AssignedToUser?.FullName</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Complaint summary below timeline -->
+<div class="detail-card" style="margin-top: 1rem;">
+    <div class="detail-card-header">Complaint Summary</div>
+    <div class="detail-card-body">
+        <div class="detail-row">
+            <span class="detail-label">Category</span>
+            <span class="tag">@Model.Category?.CategoryName</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Priority</span>
+            <span class="tag tag-priority-@Model.Priority.ToLower()">@Model.Priority</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Current Status</span>
+            <span class="status-badge status-@Model.Status.ToLower().Replace(" ", "-")">@Model.Status</span>
+        </div>
+    </div>
+</div>

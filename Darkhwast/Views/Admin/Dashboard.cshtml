@@ -1,0 +1,102 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Complaint overview and statistics</p>
+</div>
+
+<!-- Statistics Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-value">@Model.TotalComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">@Model.PendingComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Assigned</div>
+        <div class="stat-value">@Model.AssignedComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">@Model.InProgressComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value">@Model.ResolvedComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value">@Model.RejectedComplaints</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Users</div>
+        <div class="stat-value">@Model.TotalUsers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Unassigned</div>
+        <div class="stat-value">@Model.UnassignedComplaints</div>
+    </div>
+</div>
+
+<!-- Recent Complaints -->
+<div class="section-header">
+    <h2 class="section-title">Recent Complaints</h2>
+    <a href="@Url.Action("Complaints", "Admin")" class="btn btn-outline-dark btn-sm">View All</a>
+</div>
+
+<div class="table-container">
+    <table class="data-table" id="recentComplaintsTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Submitted By</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.RecentComplaints.Any())
+            {
+                @foreach (var complaint in Model.RecentComplaints)
+                {
+                    <tr>
+                        <td class="text-mono">#@complaint.ComplaintId</td>
+                        <td>@complaint.Title</td>
+                        <td><span class="tag">@complaint.Category?.CategoryName</span></td>
+                        <td><span class="tag tag-priority-@complaint.Priority.ToLower()">@complaint.Priority</span></td>
+                        <td><span class="status-badge status-@complaint.Status.ToLower().Replace(" ", "-")">@complaint.Status</span></td>
+                        <td>@complaint.SubmittedByUser?.FullName</td>
+                        <td class="text-muted">@complaint.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a href="@Url.Action("ComplaintDetails", "Admin", new { id = complaint.ComplaintId })" class="btn-action" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            @if (complaint.Status == "Pending")
+                            {
+                                <a href="@Url.Action("AssignComplaint", "Admin", new { id = complaint.ComplaintId })" class="btn-action" title="Assign">
+                                    <i class="bi bi-person-plus"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted">No complaints found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

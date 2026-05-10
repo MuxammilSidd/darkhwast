@@ -1,0 +1,117 @@
+@model Complaint
+@{
+    ViewData["Title"] = "Complaint Details";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Complaint #@Model.ComplaintId</h1>
+        <p class="page-subtitle">@Model.Title</p>
+    </div>
+    <div class="page-actions">
+        @if (Model.Status == "Pending")
+        {
+            <a href="@Url.Action("AssignComplaint", "Admin", new { id = Model.ComplaintId })" class="btn btn-dark btn-sm">Assign</a>
+        }
+        <a href="@Url.Action("Complaints", "Admin")" class="btn btn-outline-dark btn-sm">Back to List</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <!-- Left Column: Complaint Info -->
+    <div class="detail-card">
+        <div class="detail-card-header">Details</div>
+        <div class="detail-card-body">
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="status-badge status-@Model.Status.ToLower().Replace(" ", "-")">@Model.Status</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Priority</span>
+                <span class="tag tag-priority-@Model.Priority.ToLower()">@Model.Priority</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Category</span>
+                <span class="tag">@Model.Category?.CategoryName</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Submitted By</span>
+                <span>@Model.SubmittedByUser?.FullName</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Created</span>
+                <span>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+            </div>
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <div class="detail-row">
+                    <span class="detail-label">Updated</span>
+                    <span>@Model.UpdatedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</span>
+                </div>
+            }
+            @if (Model.Assignment != null)
+            {
+                <div class="detail-row">
+                    <span class="detail-label">Assigned To</span>
+                    <span>@Model.Assignment.AssignedToUser?.FullName</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Assigned At</span>
+                    <span>@Model.Assignment.AssignedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Assignment.Notes))
+                {
+                    <div class="detail-row">
+                        <span class="detail-label">Assignment Notes</span>
+                        <span>@Model.Assignment.Notes</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Right Column: Description and Attachment -->
+    <div class="detail-card">
+        <div class="detail-card-header">Description</div>
+        <div class="detail-card-body">
+            <p class="description-text">@Model.Description</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+        {
+            <div class="detail-card-header" style="border-top: 1px solid #e5e5e5;">Attachment</div>
+            <div class="detail-card-body">
+                <div class="attachment-info">
+                    <span><i class="bi bi-paperclip"></i> @Model.AttachmentOriginalName</span>
+                    <a href="@Url.Action("Download", "Complaint", new { id = Model.ComplaintId })" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-download"></i> Download
+                    </a>
+                </div>
+                @if (Darkhwast.Services.FileUploadService.IsImage(Model.AttachmentPath))
+                {
+                    <div class="attachment-preview">
+                        <img src="@Model.AttachmentPath" alt="Attachment preview" class="img-preview" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Status Update -->
+<div class="detail-card" style="margin-top: 1rem;">
+    <div class="detail-card-header">Update Status</div>
+    <div class="detail-card-body">
+        <form asp-action="UpdateStatus" asp-controller="Admin" method="post" class="inline-form" id="statusUpdateForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="complaintId" value="@Model.ComplaintId" />
+            <select name="status" class="form-select form-select-sm" style="width: auto; display: inline-block;" id="statusSelect">
+                @foreach (var status in new[] { "Pending", "Assigned", "In Progress", "Resolved", "Rejected" })
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@status</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-dark btn-sm">Update</button>
+        </form>
+    </div>
+</div>

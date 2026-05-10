@@ -1,0 +1,53 @@
+@model AssignComplaintViewModel
+@{
+    ViewData["Title"] = "Assign Complaint";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Assign Complaint</h1>
+    <p class="page-subtitle">Assign "#@Model.ComplaintId — @Model.ComplaintTitle" to a user</p>
+</div>
+
+<div class="form-card">
+    <form asp-action="AssignComplaint" asp-controller="Admin" method="post" id="assignForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ComplaintId" />
+
+        <div class="form-group">
+            <label class="form-label">Complaint</label>
+            <input type="text" class="form-control" value="@Model.ComplaintTitle" disabled />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Submitted By</label>
+            <input type="text" class="form-control" value="@Model.SubmittedBy" disabled />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="AssignedToUserId" class="form-label">Assign To</label>
+            <select asp-for="AssignedToUserId" class="form-select" id="assignToUser">
+                <option value="">Select a user...</option>
+                @foreach (var user in Model.AvailableUsers)
+                {
+                    <option value="@user.UserId">@user.FullName (@user.Role?.RoleName) — @user.Email</option>
+                }
+            </select>
+            <span asp-validation-for="AssignedToUserId" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Notes" class="form-label">Notes (optional)</label>
+            <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Add notes for the assignee..." id="assignNotes"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-dark">Assign Complaint</button>
+            <a href="@Url.Action("Complaints", "Admin")" class="btn btn-outline-dark">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

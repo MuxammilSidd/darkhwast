@@ -1,0 +1,82 @@
+@model EditComplaintViewModel
+@{
+    ViewData["Title"] = "Edit Complaint";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Edit Complaint</h1>
+    <p class="page-subtitle">Update complaint #@Model.ComplaintId</p>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" asp-controller="Complaint" method="post" enctype="multipart/form-data" id="editComplaintForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ComplaintId" />
+        <input type="hidden" asp-for="ExistingAttachmentPath" />
+        <input type="hidden" asp-for="ExistingAttachmentName" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">Title</label>
+            <input asp-for="Title" class="form-control" id="editTitle" />
+            <span asp-validation-for="Title" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control" rows="5" id="editDescription"></textarea>
+            <span asp-validation-for="Description" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group form-group-half">
+                <label asp-for="CategoryId" class="form-label">Category</label>
+                <select asp-for="CategoryId" class="form-select" id="editCategory">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId" selected="@(Model.CategoryId == category.CategoryId)">@category.CategoryName</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group form-group-half">
+                <label asp-for="Priority" class="form-label">Priority</label>
+                <select asp-for="Priority" class="form-select" id="editPriority">
+                    @foreach (var p in new[] { "Low", "Medium", "High", "Critical" })
+                    {
+                        <option value="@p" selected="@(Model.Priority == p)">@p</option>
+                    }
+                </select>
+                <span asp-validation-for="Priority" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ExistingAttachmentName))
+        {
+            <div class="form-group">
+                <label class="form-label">Current Attachment</label>
+                <div class="attachment-info">
+                    <span><i class="bi bi-paperclip"></i> @Model.ExistingAttachmentName</span>
+                </div>
+            </div>
+        }
+
+        <div class="form-group">
+            <label asp-for="Attachment" class="form-label">@(string.IsNullOrEmpty(Model.ExistingAttachmentName) ? "Attachment (optional)" : "Replace Attachment (optional)")</label>
+            <input asp-for="Attachment" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif,.bmp,.pdf,.doc,.docx" id="editAttachment" />
+            <span asp-validation-for="Attachment" class="field-validation-error"></span>
+            <small class="form-text text-muted">Allowed: jpg, png, gif, bmp, pdf, doc, docx. Max 5 MB.</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-dark">Save Changes</button>
+            <a href="@Url.Action("MyComplaints", "Complaint")" class="btn btn-outline-dark">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

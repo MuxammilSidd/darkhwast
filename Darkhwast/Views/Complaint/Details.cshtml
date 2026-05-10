@@ -1,0 +1,85 @@
+@model Complaint
+@{
+    ViewData["Title"] = "Complaint Details";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Complaint #@Model.ComplaintId</h1>
+        <p class="page-subtitle">@Model.Title</p>
+    </div>
+    <div class="page-actions">
+        <a href="@Url.Action("Track", "Complaint", new { id = Model.ComplaintId })" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-geo-alt"></i> Track Status
+        </a>
+        @if (Model.Status == "Pending")
+        {
+            <a href="@Url.Action("Edit", "Complaint", new { id = Model.ComplaintId })" class="btn btn-dark btn-sm">Edit</a>
+        }
+        <a href="@Url.Action("MyComplaints", "Complaint")" class="btn btn-outline-dark btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <div class="detail-card-header">Details</div>
+        <div class="detail-card-body">
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="status-badge status-@Model.Status.ToLower().Replace(" ", "-")">@Model.Status</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Priority</span>
+                <span class="tag tag-priority-@Model.Priority.ToLower()">@Model.Priority</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Category</span>
+                <span class="tag">@Model.Category?.CategoryName</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Submitted</span>
+                <span>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+            </div>
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <div class="detail-row">
+                    <span class="detail-label">Last Updated</span>
+                    <span>@Model.UpdatedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</span>
+                </div>
+            }
+            @if (Model.Assignment != null)
+            {
+                <div class="detail-row">
+                    <span class="detail-label">Assigned To</span>
+                    <span>@Model.Assignment.AssignedToUser?.FullName</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-card-header">Description</div>
+        <div class="detail-card-body">
+            <p class="description-text">@Model.Description</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+        {
+            <div class="detail-card-header" style="border-top: 1px solid #e5e5e5;">Attachment</div>
+            <div class="detail-card-body">
+                <div class="attachment-info">
+                    <span><i class="bi bi-paperclip"></i> @Model.AttachmentOriginalName</span>
+                    <a href="@Url.Action("Download", "Complaint", new { id = Model.ComplaintId })" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-download"></i> Download
+                    </a>
+                </div>
+                @if (Darkhwast.Services.FileUploadService.IsImage(Model.AttachmentPath))
+                {
+                    <div class="attachment-preview">
+                        <img src="@Model.AttachmentPath" alt="Attachment preview" class="img-preview" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

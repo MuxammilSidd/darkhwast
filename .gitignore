@@ -1,0 +1,7 @@
+*.db
+*.db-shm
+*.db-wal
+bin/
+obj/
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep

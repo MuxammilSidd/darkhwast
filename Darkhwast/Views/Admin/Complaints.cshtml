@@ -1,0 +1,136 @@
+@model List<Complaint>
+@{
+    ViewData["Title"] = "All Complaints";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Complaints</h1>
+    <p class="page-subtitle">View and manage all submitted complaints</p>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar" id="complaintFilters">
+    <form method="get" asp-action="Complaints" asp-controller="Admin" class="filter-form">
+        <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select name="status" class="form-select form-select-sm" id="filterStatus">
+                <option value="">All</option>
+                <option value="Pending" selected="@(ViewBag.StatusFilter == "Pending")">Pending</option>
+                <option value="Assigned" selected="@(ViewBag.StatusFilter == "Assigned")">Assigned</option>
+                <option value="In Progress" selected="@(ViewBag.StatusFilter == "In Progress")">In Progress</option>
+                <option value="Resolved" selected="@(ViewBag.StatusFilter == "Resolved")">Resolved</option>
+                <option value="Rejected" selected="@(ViewBag.StatusFilter == "Rejected")">Rejected</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Category</label>
+            <select name="category" class="form-select form-select-sm" id="filterCategory">
+                <option value="">All</option>
+                @if (ViewBag.Categories != null)
+                {
+                    @foreach (var cat in (List<Category>)ViewBag.Categories)
+                    {
+                        <option value="@cat.CategoryName" selected="@(ViewBag.CategoryFilter == cat.CategoryName)">@cat.CategoryName</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Priority</label>
+            <select name="priority" class="form-select form-select-sm" id="filterPriority">
+                <option value="">All</option>
+                <option value="Low" selected="@(ViewBag.PriorityFilter == "Low")">Low</option>
+                <option value="Medium" selected="@(ViewBag.PriorityFilter == "Medium")">Medium</option>
+                <option value="High" selected="@(ViewBag.PriorityFilter == "High")">High</option>
+                <option value="Critical" selected="@(ViewBag.PriorityFilter == "Critical")">Critical</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Search</label>
+            <input type="text" name="search" class="form-control form-control-sm" placeholder="Search..." value="@ViewBag.SearchFilter" id="filterSearch" />
+        </div>
+        <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+        <a href="@Url.Action("Complaints", "Admin")" class="btn btn-outline-dark btn-sm">Clear</a>
+    </form>
+</div>
+
+<!-- Complaints Table -->
+<div class="table-container">
+    <table class="data-table" id="complaintsTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Submitted By</th>
+                <th>Assigned To</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var complaint in Model)
+                {
+                    <tr>
+                        <td class="text-mono">#@complaint.ComplaintId</td>
+                        <td>
+                            <a href="@Url.Action("ComplaintDetails", "Admin", new { id = complaint.ComplaintId })" class="table-link">
+                                @complaint.Title
+                            </a>
+                        </td>
+                        <td><span class="tag">@complaint.Category?.CategoryName</span></td>
+                        <td><span class="tag tag-priority-@complaint.Priority.ToLower()">@complaint.Priority</span></td>
+                        <td><span class="status-badge status-@complaint.Status.ToLower().Replace(" ", "-")">@complaint.Status</span></td>
+                        <td>@complaint.SubmittedByUser?.FullName</td>
+                        <td>@(complaint.Assignment?.AssignedToUser?.FullName ?? "—")</td>
+                        <td class="text-muted">@complaint.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="actions-cell">
+                            <a href="@Url.Action("ComplaintDetails", "Admin", new { id = complaint.ComplaintId })" class="btn-action" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            @if (complaint.Status == "Pending")
+                            {
+                                <a href="@Url.Action("AssignComplaint", "Admin", new { id = complaint.ComplaintId })" class="btn-action" title="Assign">
+                                    <i class="bi bi-person-plus"></i>
+                                </a>
+                            }
+                            <!-- Status update dropdown -->
+                            <div class="dropdown d-inline">
+                                <button class="btn-action" type="button" data-bs-toggle="dropdown" title="Update Status">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    @foreach (var status in new[] { "Pending", "Assigned", "In Progress", "Resolved", "Rejected" })
+                                    {
+                                        <li>
+                                            <form asp-action="UpdateStatus" asp-controller="Admin" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="complaintId" value="@complaint.ComplaintId" />
+                                                <input type="hidden" name="status" value="@status" />
+                                                <button type="submit" class="dropdown-item @(complaint.Status == status ? "active" : "")">@status</button>
+                                            </form>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted">No complaints found matching your filters.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="table-footer">
+    <span class="text-muted">Showing @Model.Count complaint(s)</span>
+</div>
